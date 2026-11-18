@@ -76,6 +76,9 @@
     <integer name="config_defaultRefreshRate">0</integer>
     <integer name="config_defaultPeakRefreshRate">90</integer>
 
+    <!-- Blurs are disabled, so the launch scrim would only darken the screen. -->
+    <bool name="config_enableAppLaunchBlur">false</bool>
+
     <!-- Gesture navigation only, no capacitive keys. -->
     <bool name="config_showNavigationBar">true</bool>
 
