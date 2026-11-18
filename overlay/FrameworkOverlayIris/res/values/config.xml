@@ -59,11 +59,6 @@
     <integer name="config_autoBrightnessBrighteningLightDebounce">1000</integer>
     <integer name="config_autoBrightnessDarkeningLightDebounce">1000</integer>
 
-    <fraction name="config_autoBrightnessAdjustmentMaxGamma">100%</fraction>
-
-    <integer name="config_brightness_ramp_rate_fast">4933</integer>
-    <integer name="config_brightness_ramp_rate_slow">3946</integer>
-
     <!-- Brightness range. The panel is driven through the AOSP 12-bit
          (0-4095) backlight scale. -->
     <integer name="config_screenBrightnessDim">24</integer>
