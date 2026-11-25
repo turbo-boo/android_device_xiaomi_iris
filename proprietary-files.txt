@@ -571,6 +571,7 @@ vendor/lib64/libfastcvopt.so
 # Charger
 vendor/bin/hvdcp_opti
 vendor/etc/charger_fstab.qti
+vendor/etc/init/vendor.qti.hardware.charger_monitor@1.0-service.rc
 
 # CNE
 system_ext/lib/com.quicinc.cne.api@1.0.so
