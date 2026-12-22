@@ -6,6 +6,11 @@
 DEVICE_PATH := device/xiaomi/iris
 KERNEL_PATH := $(DEVICE_PATH)-kernel
 
+# Left behind by patches/apply-patches.sh
+ifneq ($(wildcard $(OUT_DIR)/.iris-patches-failed),)
+$(error Source patches are missing, see the apply-patches output of build/envsetup.sh)
+endif
+
 # A/B
 AB_OTA_UPDATER := true
 

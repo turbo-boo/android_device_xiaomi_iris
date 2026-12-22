@@ -21,6 +21,9 @@
 #  - anything else, including a checkout with an am, rebase, merge, cherry-pick
 #    or revert in progress, is reported and left untouched.
 #
+# Exits with 1 and leaves out/.iris-patches-failed behind when a project ends up
+# without its patches; BoardConfig.mk refuses to build while that file exists.
+#
 
 TOP=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)
 TMP=$(mktemp -d)
@@ -28,6 +31,12 @@ trap 'rm -rf "$TMP"' EXIT
 
 log() {
     echo "apply-patches: $*"
+}
+
+failed=()
+fail() {
+    log "$project: $*"
+    failed+=("$project")
 }
 
 projects=()
@@ -67,18 +76,18 @@ for name in "${projects[@]}"; do
         sed '/^$/q' "$patch" | grep -q '^From: .* <.*>$' || missing+=("$(basename "$patch")")
     done
     if [ ${#missing[@]} -gt 0 ]; then
-        log "$project: no format-patch From: header in ${missing[*]}, skipping"
+        fail "no format-patch From: header in ${missing[*]}, skipping"
         continue
     fi
 
     if ! "${git_dir[@]}" rev-parse --git-dir >/dev/null 2>&1; then
-        log "$project: not a git checkout, skipping"
+        fail "not a git checkout, skipping"
         continue
     fi
 
     base=$("${git_dir[@]}" for-each-ref --count=1 --format='%(objectname)' refs/remotes/m/)
     if [ -z "$base" ]; then
-        log "$project: no manifest revision (refs/remotes/m/*), skipping"
+        fail "no manifest revision (refs/remotes/m/*), skipping"
         continue
     fi
 
@@ -88,7 +97,7 @@ for name in "${projects[@]}"; do
     applies=true
     for patch in "${patches[@]}"; do
         if ! GIT_INDEX_FILE="$index" "${git_dir[@]}" apply --cached "$patch" 2>"$TMP/err"; then
-            log "$project: $(basename "$patch") does not apply to the manifest revision:"
+            fail "$(basename "$patch") does not apply to the manifest revision:"
             sed 's/^/    /' "$TMP/err"
             applies=false
             break
@@ -105,7 +114,7 @@ for name in "${projects[@]}"; do
     if [ "$("${git_dir[@]}" rev-parse 'HEAD^{tree}')" != "$("${git_dir[@]}" rev-parse "$base^{tree}")" ] ||
             ! "${git_dir[@]}" diff --quiet HEAD -- ||
             ! "${git_dir[@]}" diff --cached --quiet --; then
-        log "$project: local changes differ from the patches, leaving it untouched"
+        fail "local changes differ from the patches, leaving it untouched"
         continue
     fi
 
@@ -118,7 +127,7 @@ for name in "${projects[@]}"; do
         fi
     done
     if [ -n "$in_progress" ]; then
-        log "$project: a git operation is in progress ($in_progress), leaving it untouched"
+        fail "a git operation is in progress ($in_progress), leaving it untouched"
         continue
     fi
 
@@ -130,7 +139,7 @@ for name in "${projects[@]}"; do
         email=${from##*<}
         if ! GIT_COMMITTER_NAME="${from% <*}" GIT_COMMITTER_EMAIL="${email%>}" \
                 "${git_dir[@]}" am -q --committer-date-is-author-date "$patch" >"$TMP/err" 2>&1; then
-            log "$project: failed to apply $(basename "$patch"):"
+            fail "failed to apply $(basename "$patch"):"
             sed 's/^/    /' "$TMP/err"
             "${git_dir[@]}" am --abort >/dev/null 2>&1
             "${git_dir[@]}" reset -q --hard "$start"
@@ -141,4 +150,12 @@ for name in "${projects[@]}"; do
 done
 
 [ $up_to_date -gt 0 ] && log "$up_to_date project(s) already up to date"
-exit 0
+
+marker=${OUT_DIR:-$TOP/out}/.iris-patches-failed
+if [ ${#failed[@]} -gt 0 ]; then
+    mkdir -p "$(dirname "$marker")"
+    printf '%s\n' "${failed[@]}" >"$marker"
+    log "ERROR: the build will not boot without the patches for: ${failed[*]}"
+    exit 1
+fi
+rm -f "$marker"
