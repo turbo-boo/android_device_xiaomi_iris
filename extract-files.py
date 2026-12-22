@@ -147,10 +147,14 @@ blob_fixups: blob_fixups_user_type = {
         'vendor/etc/libnfc-qrd-SN100.conf',
         'vendor/etc/libnfc-qrd-SN100_38_4MHZ.conf',
     ): blob_fixup()
+        .regex_replace('(?m)^(NXPLOG_\\w+_LOGLEVEL)=0x03$', '\\1=0x01')
+        .regex_replace('NFC_DEBUG_ENABLED=1', 'NFC_DEBUG_ENABLED=0')
         .regex_replace('(?m)^DEFAULT_SYS_CODE_ROUTE=.*$', 'DEFAULT_SYS_CODE_ROUTE=0xC0')
         .regex_replace('(?m)^DEFAULT_SYS_CODE_PWR_STATE=.*$', 'DEFAULT_SYS_CODE_PWR_STATE=0x3B')
         .regex_replace('(?m)^DEFAULT_OFFHOST_ROUTE=.*$', 'DEFAULT_OFFHOST_ROUTE=0xC0\n\n# NFC-F (FeliCa) route\nDEFAULT_NFCF_ROUTE=0xC0')
         .regex_replace('(?m)^OFFHOST_ROUTE_ESE=.*$', 'OFFHOST_ROUTE_ESE={C0}'),
+    'vendor/etc/lowi.conf': blob_fixup()
+        .regex_replace('LOWI_LOG_LEVEL = 4', 'LOWI_LOG_LEVEL = 2'),
     ('vendor/etc/media_codecs.xml',): blob_fixup()
         .regex_replace('\n    <Include href="media_codecs_google_audio.xml" />', '')
         .regex_replace('\n    <Include href="media_codecs_vendor_audio.xml" />', '')
