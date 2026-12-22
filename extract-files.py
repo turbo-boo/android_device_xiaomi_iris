@@ -126,6 +126,12 @@ blob_fixups: blob_fixups_user_type = {
         .regex_replace('writepid /dev/cpuset/foreground/tasks', 'task_profiles ProcessCapacityHigh'),
     'vendor/etc/init/android.hardware.neuralnetworks@1.3-service-qti.rc': blob_fixup()
         .regex_replace('writepid /dev/stune/nnapi-hal/tasks', 'task_profiles NNApiHALPerformance'),
+    # There is no 5.4-gki module directory in this build.
+    'vendor/etc/init/netmgrd.rc': blob_fixup()
+        .regex_replace('(?m)^.*/vendor/lib/modules/5\\.4-gki .*\n', ''),
+    # /vendor/etc/sensors/scripts does not exist, so the copy script always fails.
+    'vendor/etc/init/vendor.sensors.qti.rc': blob_fixup()
+        .regex_replace('\nservice vendor-sensor-sh /vendor/bin/init.qcom.sensors.sh\n    class late_start\n    user root\n    oneshot\n', ''),
     'vendor/etc/init/vendor.qti.media.c2@1.0-service.rc': blob_fixup()
         .regex_replace('writepid /dev/cpuset/foreground/tasks', 'task_profiles ProcessCapacityHigh'),
     'vendor/etc/libnfc-nci.conf': blob_fixup()

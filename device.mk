@@ -203,7 +203,6 @@ PRODUCT_PACKAGES += \
     init.kernel.post_boot.sh \
     init.qcom.early_boot.sh \
     init.qcom.rc \
-    init.qcom.sensors.sh \
     init.qcom.sh \
     init.qti.chg_policy.sh \
     init.qti.kernel.rc \
